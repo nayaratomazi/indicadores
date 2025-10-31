@@ -1,348 +1,409 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Indicadores de Financiamento - Ministério da Saúde</title>
-    
+    <title>Jogo de Posicionamento de Eletrodos de ECG</title>
+    <!-- Carrega o Tailwind CSS para estilos rápidos --><script src="https://cdn.tailwindcss.com"></script>
     <style>
+        /* Estilos personalizados */
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f0f4f8;
-            color: #334e68;
-            line-height: 1.6;
-            margin: 0;
-            padding: 0;
+            font-family: 'Inter', sans-serif;
         }
-
-        .header-image {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 20px auto;
-            background-color: #ffffff;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        }
-
-        h1, h3 {
-            color: #102a43;
-            text-align: center;
+        /* Eletrodos e Zonas de Soltar com tamanho reduzido */
+        .drop-zone {
+            position: absolute;
+            width: 30px; /* Reduzido */
+            height: 30px; /* Reduzido */
+            background-color: rgba(156, 163, 175, 0.4); 
+            border-radius: 50%;
+            border: 2px dashed #6B7280; 
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            transform: translate(-50%, -50%); 
         }
         
-        h1 {
-            margin-top: 0;
-            padding-top: 20px;
+        .electrode {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px; /* Reduzido */
+            height: 45px; /* Reduzido */
+            border-radius: 50%;
+            color: white;
+            font-weight: bold;
+            font-size: 0.75rem; 
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
+            cursor: grab;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease-in-out;
+            user-select: none; 
         }
 
-        form {
+        /* Estilo para o eletrodo sendo arrastado */
+        .electrode.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+            transform: scale(0.95);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+        /* Estilo para a área de soltar quando um eletrodo está sobre ela */
+        .drop-zone.drag-over {
+            background-color: rgba(66, 153, 225, 0.5); 
+            border-style: solid;
+            transform: scale(1.1);
+        }
+        /* Estilo para a área de soltar que já foi preenchida */
+        .drop-zone.occupied {
+            background-color: transparent;
+            border: 2px solid #4ade80; 
+            cursor: not-allowed;
+        }
+        /* Garante que o eletrodo preencha a zona de soltar */
+        .drop-zone .electrode {
+            width: 100%;
+            height: 100%;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        /* Ajuste de Responsividade: SVGs ocupam 100% do container flexível */
+        .patient-svg-full {
+            width: 100%;
+            height: auto;
+            fill: #E2E8F0; 
+            stroke: #718096; 
+            stroke-width: 2;
+        }
+        
+        /* Ajuste de Responsividade: SVGs ocupam 100% do container flexível */
+        .patient-svg-thorax {
+            width: 100%;
+            height: auto;
+            fill: #E2E8F0; 
+            stroke: #4A5568; 
+            stroke-width: 2;
+        }
+        .patient-svg-thorax .outline {
+             fill: #E2E8F0; 
+             stroke: #718096; 
+             stroke-width: 2;
+        }
+        .patient-svg-thorax .ribcage {
+            fill: none;
+            stroke: #4A5568;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Ajuste para centralizar o conteúdo do estágio */
+        .stage-container {
+            width: 100%;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            align-items: center;
+            justify-content: center;
         }
-
-        fieldset {
-            border: 1px solid #cdd5e0;
-            border-radius: 8px;
-            padding: 20px;
-            background-color: #fafcfd;
-        }
-
-        legend {
-            font-weight: bold;
-            font-size: 1.1em;
-            color: #334e68;
-            padding: 0 10px;
-            background-color: #fafcfd;
-            border-radius: 4px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 12px;
-            cursor: pointer;
-            padding: 8px;
-            border-radius: 6px;
-            transition: background-color 0.2s ease;
-        }
-
-        label:hover {
-            background-color: #e2e8f0;
-        }
-
-        input[type="radio"] {
-            margin-right: 10px;
-        }
-
-        .checklist {
-            background-color: #f0f4f8;
-            padding: 20px;
-            border-radius: 8px;
-            border: 1px solid #cdd5e0;
-            margin-top: 20px;
-        }
-
-        .checklist h3 {
-            margin-top: 0;
-            border-bottom: 2px solid #334e68;
-            padding-bottom: 10px;
-        }
-
-        .checklist ul {
-            list-style-type: none;
-            padding: 0;
-        }
-
-        .checklist li {
-            margin-bottom: 10px;
-            padding: 8px;
-            background-color: #e2e8f0;
-            border-radius: 4px;
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            padding: 20px;
-            background-color: #334e68;
-            color: #fff;
-            border-radius: 12px;
-        }
-
-        /* Responsividade */
-        @media (max-width: 768px) {
-            .container {
-                padding: 20px 15px;
-            }
-            fieldset {
-                padding: 15px;
-            }
+        /* Garantindo que a área do paciente use a largura máxima disponível */
+        #patient-area-full, #patient-area-thorax {
+             width: 100%;
+             max-width: 450px; /* Limita a largura máxima para não esticar demais em desktop */
         }
     </style>
 </head>
-<body>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
 
-    <header>
-        
-    </header>
+    <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 w-full max-w-6xl">
+        <h1 class="text-2xl md:text-3xl font-bold text-center text-gray-800 mb-6">
+            Jogo de Posicionamento de Eletrodos de ECG
+        </h1>
+        <p class="text-center text-gray-600 mb-6">
+            Arraste cada eletrodo para sua posição correta no paciente.
+        </p>
 
-    <div class="container">
-        <h1>Indicadores de Financiamento - Ministério da Saúde</h1>
-        <form id="healthForm">
-            <fieldset>
-                <legend>Qual o sexo do paciente?</legend>
-                <label><input type="radio" name="sexo" value="masculino"> Masculino</label>
-                <label><input type="radio" name="sexo" value="feminino"> Feminino</label>
-            </fieldset>
+        <!-- Container principal do jogo: Stack no Mobile, Lado a Lado no Desktop --><div class="flex flex-col lg:flex-row gap-8">
 
-            <div id="masculinoFlow" class="flow" style="display: none;">
-                <fieldset>
-                    <legend>Qual a faixa etária do paciente?</legend>
-                    <label><input type="radio" name="faixaEtariaMasculino" value="0a2"> 0 a 2 anos</label>
-                    <label><input type="radio" name="faixaEtariaMasculino" value="2a59"> 2 a 59 anos</label>
-                    <label><input type="radio" name="faixaEtariaMasculino" value="60+"> Maior que 60 anos</label>
-                </fieldset>
+            <!-- Lado Esquerdo: Paciente e Zonas de Soltar --><div class="lg:w-1/2 flex flex-col items-center justify-around gap-8">
                 
-                <div id="comorbidadeMasculinoDiv" style="display: none;">
-                    <fieldset>
-                        <legend>O paciente possui alguma das comorbidades abaixo?</legend>
-                        <label><input type="radio" name="comorbidadeMasculino" value="nenhuma"> Nenhuma</label>
-                        <label><input type="radio" name="comorbidadeMasculino" value="has"> HAS (Hipertensão)</label>
-                        <label><input type="radio" name="comorbidadeMasculino" value="dm"> DM (Diabetes)</label>
-                        <label><input type="radio" name="comorbidadeMasculino" value="has_dm"> HAS e DM</label>
-                    </fieldset>
+                <!-- STAGE 1: Periféricos --><div id="stage-perifericos" class="stage-container">
+                    <div id="patient-area-full" class="relative bg-gray-50 p-4 rounded-lg shadow-inner">
+                        <h2 class="text-lg font-semibold text-gray-700 mb-2 text-center">Fase 1: Eletrodos Periféricos</h2>
+                        <svg class="patient-svg-full" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Cabeça --><circle cx="100" cy="40" r="20"/>
+                            <!-- Tronco --><path d="M 80 60 C 80 80, 70 90, 70 110 L 70 180 C 70 190, 80 200, 100 200 C 120 200, 130 190, 130 180 L 130 110 C 130 90, 120 80, 120 60 Z"/>
+                            <!-- Braços --><rect x="40" y="70" width="30" height="100" rx="10"/>
+                            <rect x="130" y="70" width="30" height="100" rx="10"/>
+                            <!-- Pernas --><rect x="70" y="200" width="25" height="100" rx="10"/>
+                            <rect x="105" y="200" width="25" height="100" rx="10"/>
+                        </svg>
+                        <!-- Zonas de Soltar Periféricos: LA e LL ajustados para mais perto do tronco --><div class="drop-zone" data-target="ra" style="top: 40%; left: 15%;" title="RA: Braço Direito (Vermelho)"></div>
+                        <div class="drop-zone" data-target="la" style="top: 40%; left: 75%;" title="LA: Braço Esquerdo (Amarelo)"></div> 
+                        <div class="drop-zone" data-target="rl" style="top: 90%; left: 30%;" title="RL: Perna Direita (Preto - Neutro)"></div>
+                        <div class="drop-zone" data-target="ll" style="top: 90%; left: 60%;" title="LL: Perna Esquerda (Verde)"></div> 
+                    </div>
                 </div>
 
-                <div id="masculinoChecklists" class="checklists" style="display: none;">
-                    <div id="masc-0a2-nenhuma" class="checklist" style="display: none;"><h3>Checklist: Masculino, 0 a 2 anos, sem comorbidades</h3><ul><li>1a consulta presencial por profissional médica(o) ou enfermeira(o), até o 30o dia de vida;</li><li>09 consultas por médica(o) ou enfermeira(o) até 2 anos de vida;</li><li>09 registros de peso e altura até os dois anos de vida;</li><li>02 visitas domiciliares realizadas por ACS/Tacs, sendo a primeira até os primeiros 30 dias de vida e a segunda até os 6 meses de vida;</li><li>Vacinada contra difteria, tétano, coqueluche, hepatite B, infecções causadas por Haemophilus Influenzae tipo B, poliomielite, sarampo, caxumba e rubéola, com todas as doses recomendadas.</li></ul></div>
-                    <div id="masc-0a2-has" class="checklist" style="display: none;"><h3>Checklist: Masculino, 0 a 2 anos, com HAS</h3><ul><li>1a consulta presencial por profissional médica(o) ou enfermeira(o), até o 30o dia de vida;</li><li>09 consultas por médica(o) ou enfermeira(o) até 2 anos de vida;</li><li>09 registros de peso e altura até os dois anos de vida;</li><li>02 visitas domiciliares realizadas por ACS/Tacs, sendo a primeira até os primeiros 30 dias de vida e a segunda até os 6 meses de vida;</li><li>Vacinada contra difteria, tétano, coqueluche, hepatite B, infecções causadas por Haemophilus Influenzae tipo B, poliomielite, sarampo, caxumba e rubéola, com todas as doses recomendadas.</li><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li></ul></div>
-                    <div id="masc-0a2-dm" class="checklist" style="display: none;"><h3>Checklist: Masculino, 0 a 2 anos, com DM</h3><ul><li>1a consulta presencial por profissional médica(o) ou enfermeira(o), até o 30o dia de vida;</li><li>09 consultas por médica(o) ou enfermeira(o) até 2 anos de vida;</li><li>09 registros de peso e altura até os dois anos de vida;</li><li>02 visitas domiciliares realizadas por ACS/Tacs, sendo a primeira até os primeiros 30 dias de vida e a segunda até os 6 meses de vida;</li><li>Vacinada contra difteria, tétano, coqueluche, hepatite B, infecções causadas por Haemophilus Influenzae tipo B, poliomielite, sarampo, caxumba e rubéola, com todas as doses recomendadas.</li><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li></ul></div>
-                    <div id="masc-0a2-has_dm" class="checklist" style="display: none;"><h3>Checklist: Masculino, 0 a 2 anos, com HAS e DM</h3><ul><li>1a consulta presencial por profissional médica(o) ou enfermeira(o), até o 30o dia de vida;</li><li>09 consultas por médica(o) ou enfermeira(o) até 2 anos de vida;</li><li>09 registros de peso e altura até os dois anos de vida;</li><li>02 visitas domiciliares realizadas por ACS/Tacs, sendo a primeira até os primeiros 30 dias de vida e a segunda até os 6 meses de vida;</li><li>Vacinada contra difteria, tétano, coqueluche, hepatite B, infecções causadas por Haemophilus Influenzae tipo B, poliomielite, sarampo, caxumba e rubéola, com todas as doses recomendadas.</li><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li></ul></div>
-                    <div id="masc-2a59-has" class="checklist" style="display: none;"><h3>Checklist: Masculino, 2 a 59 anos, com HAS</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li></ul></div>
-                    <div id="masc-2a59-dm" class="checklist" style="display: none;"><h3>Checklist: Masculino, 2 a 59 anos, com DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li></ul></div>
-                    <div id="masc-2a59-has_dm" class="checklist" style="display: none;"><h3>Checklist: Masculino, 2 a 59 anos, com HAS e DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li></ul></div>
-                    <div id="masc-2a59-nenhuma" class="checklist" style="display: none;"><h3>Checklist: Masculino, 2 a 59 anos, sem comorbidades</h3><ul><li>Verificar calendário vacinal e atualização</li><li>Ofertar consulta odontológica</li><li>Ofertar aferição de pressão arterial</li><li>Ofertar peso e altura</li><li>Não existe indicador específica para esta faixa etária no sexo Masculino, manter as atividades preventivas de rotina e ofertas na unidade.</li></ul></div>
-                    <div id="masc-60+-has" class="checklist" style="display: none;"><h3>Checklist: Masculino, maior que 60 anos, com HAS</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="masc-60+-dm" class="checklist" style="display: none;"><h3>Checklist: Masculino, maior que 60 anos, com DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="masc-60+-has_dm" class="checklist" style="display: none;"><h3>Checklist: Masculino, maior que 60 anos, com HAS e DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="masc-60+-nenhuma" class="checklist" style="display: none;"><h3>Checklist: Masculino, maior que 60 anos, sem comorbidades</h3><ul><li>Verificar calendário vacinal e atualização</li><li>Ofertar consulta odontológica</li><li>Ofertar aferição de pressão arterial</li><li>Ofertar peso e altura</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
+                <!-- STAGE 2: Precordiais --><div id="stage-precordiais" class="stage-container" style="display: none;">
+                    <div id="patient-area-thorax" class="relative bg-gray-50 p-4 rounded-lg shadow-inner">
+                        <h2 class="text-lg font-semibold text-gray-700 mb-2 text-center">Fase 2: Eletrodos Precordiais</h2>
+                        <svg class="patient-svg-thorax" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Contorno superior do tronco (do ombro à cintura) --><path class="outline" d="M 50 20 C 50 40, 40 50, 40 70 L 40 130 C 40 140, 50 150, 100 150 C 150 150, 160 140, 160 130 L 160 70 C 160 50, 150 40, 150 20 Z"/>
+                            
+                            <!-- Clavículas e Esterno (detalhes da caixa torácica) --><g class="ribcage">
+                                <!-- Clavículas --><path d="M 55 35 Q 100 30, 145 35"/>
+                                
+                                <!-- Esterno --><line x1="100" y1="35" x2="100" y2="100"/>
+                                <line x1="100" y1="100" x2="97" y2="108"/> <!-- Processo Xifoide --><!-- Costelas (linhas simplificadas representando os espaços) --><!-- Costela 2 (base para 2º EIC) --><path d="M 96 45 C 80 48, 70 55, 70 55"/>
+                                <path d="M 104 45 C 120 48, 130 55, 130 55"/>
+                                <!-- Costela 3 (base para 3º EIC) --><path d="M 96 55 C 75 58, 65 65, 65 65"/>
+                                <path d="M 104 55 C 125 58, 135 65, 135 65"/>
+                                <!-- Costela 4 (base para 4º EIC - V1, V2) --><path d="M 96 65 C 70 68, 60 75, 60 75"/>
+                                <path d="M 104 65 C 130 68, 140 75, 140 75"/>
+                                <!-- Costela 5 (base para 5º EIC - V3-V6) --><path d="M 96 75 C 65 78, 55 85, 55 85"/>
+                                <path d="M 104 75 C 135 78, 145 85, 145 85"/>
+                                <!-- Costela 6 --><path d="M 96 85 C 60 88, 50 95, 50 95"/>
+                                <path d="M 104 85 C 140 88, 150 95, 150 95"/>
+                            </g>
+                        </svg>
+                        <!-- Zonas de Soltar Precordiais (Ajustadas) -->
+                        <!-- V1: 4º EIC, paraesternal direito --><div class="drop-zone" data-target="v1" style="top: 50%; left: 45%;" title="V1 (Vermelho): 4º EIC, linha paraesternal direita"></div>
+                        <!-- V2: 4º EIC, paraesternal esquerdo --><div class="drop-zone" data-target="v2" style="top: 50%; left: 55%;" title="V2 (Amarelo): 4º EIC, linha paraesternal esquerda"></div>
+                        <!-- V3: Entre V2 e V4 --><div class="drop-zone" data-target="v3" style="top: 58%; left: 57%;" title="V3 (Verde): Ponto médio entre V2 e V4"></div>
+                        <!-- V4: 5º EIC, linha hemiclavicular esquerda --><div class="drop-zone" data-target="v4" style="top: 67%; left: 62%;" title="V4 (Marrom): 5º EIC, linha hemiclavicular esquerda"></div>
+                        <!-- V5: 5º EIC, linha axilar anterior esquerda --><div class="drop-zone" data-target="v5" style="top: 67%; left: 68%;" title="V5 (Preto): 5º EIC, linha axilar anterior esquerda"></div>
+                        <!-- V6: 5º EIC, linha axilar média esquerda --><div class="drop-zone" data-target="v6" style="top: 67%; left: 75%;" title="V6 (Lilás): 5º EIC, linha axilar média esquerda"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Lado Direito: Banco de Eletrodos --><div class="lg:w-1/2 flex flex-col justify-between">
+                <!-- Banco de Eletrodos (Ordem Embaralhada, Cores Padrão/Distintas) --><div id="electrode-bank" class="grid grid-cols-3 sm:grid-cols-5 gap-4 p-4 bg-gray-100 rounded-lg">
+                    
+                    <!-- Ordem Embaralhada -->
+                    
+                    <!-- V4 (MARROM) -->
+                    <div class="electrode bg-amber-800" draggable="true" data-id="v4">V4</div> 
+                    <!-- V1 (VERMELHO - tom distinto de RA) -->
+                    <div class="electrode bg-red-600" draggable="true" data-id="v1">V1</div>
+                    <!-- RL (Preto - Cor Padrão) -->
+                    <div class="electrode bg-black" draggable="true" data-id="rl">RL</div>
+                    <!-- LL (Verde - Cor Padrão) -->
+                    <div class="electrode bg-green-500" draggable="true" data-id="ll">LL</div>
+                    <!-- V6 (LILAS) -->
+                    <div class="electrode bg-purple-600" draggable="true" data-id="v6">V6</div>
+                    <!-- LA (Amarelo - Cor Padrão) -->
+                    <div class="electrode bg-yellow-400" draggable="true" data-id="la">LA</div>
+                    <!-- RA (Vermelho - Cor Padrão) -->
+                    <div class="electrode bg-red-500" draggable="true" data-id="ra">RA</div>
+                    <!-- V3 (VERDE - tom distinto de LL) -->
+                    <div class="electrode bg-green-600" draggable="true" data-id="v3">V3</div>
+                    <!-- V2 (AMARELO - tom distinto de LA) -->
+                    <div class="electrode bg-yellow-500" draggable="true" data-id="v2">V2</div>
+                    <!-- V5 (PRETO - Cor Padrão) -->
+                    <div class="electrode bg-black" draggable="true" data-id="v5">V5</div>
+                </div>
+
+                <!-- Área de Feedback e Ações --><div class="mt-6 text-center">
+                    <div id="message-area" class="h-10 text-lg font-semibold"></div>
+                    <button id="reset-button" class="mt-4 px-8 py-3 bg-blue-600 text-white rounded-lg shadow-md hover:bg-blue-700 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
+                        Reiniciar Jogo
+                    </button>
                 </div>
             </div>
 
-            <div id="femininoFlow" class="flow" style="display: none;">
-                <fieldset>
-                    <legend>Qual a faixa etária do paciente?</legend>
-                    <label><input type="radio" name="faixaEtariaFeminino" value="0a2"> 0 a 2 anos</label>
-                    <label><input type="radio" name="faixaEtariaFeminino" value="3a8"> 3 a 8 anos</label>
-                    <label><input type="radio" name="faixaEtariaFeminino" value="9a14"> 9 a 14 anos</label>
-                    <label><input type="radio" name="faixaEtariaFeminino" value="15a23"> 15 a 23 anos</label>
-                    <label><input type="radio" name="faixaEtariaFeminino" value="24a49"> 24 a 49 anos</label>
-                    <label><input type="radio" name="faixaEtariaFeminino" value="50a59"> 50 a 59 anos</label>
-                    <label><input type="radio" name="faixaEtariaFeminino" value="60a64"> 60 a 64 anos</label>
-                    <label><input type="radio" name="faixaEtariaFeminino" value="65a69"> 65 a 69 anos</label>
-                    <label><input type="radio" name="faixaEtariaFeminino" value="70+"> 70 anos ou mais</label>
-                </fieldset>
-
-                <div id="comorbidadeFemininoDiv" style="display: none;">
-                    <fieldset>
-                        <legend>O paciente possui alguma das comorbidades abaixo?</legend>
-                        <label><input type="radio" name="comorbidadeFeminino" value="nenhuma"> Nenhuma</label>
-                        <label><input type="radio" name="comorbidadeFeminino" value="has"> HAS (Hipertensão)</label>
-                        <label><input type="radio" name="comorbidadeFeminino" value="dm"> DM (Diabetes)</label>
-                        <label><input type="radio" name="comorbidadeFeminino" value="has_dm"> HAS e DM</label>
-                    </fieldset>
-                </div>
-                
-                <div id="femininoChecklists" class="checklists" style="display: none;">
-                    <div id="fem-0a2-nenhuma" class="checklist" style="display: none;"><h3>Checklist: Feminino, 0 a 2 anos, sem comorbidades</h3><ul><li>1a consulta presencial por profissional médica(o) ou enfermeira(o), até o 30o dia de vida;</li><li>09 consultas por médica(o) ou enfermeira(o) até 2 anos de vida;</li><li>09 registros de peso e altura até os dois anos de vida;</li><li>02 visitas domiciliares realizadas por ACS/Tacs, sendo a primeira até os primeiros 30 dias de vida e a segunda até os 6 meses de vida;</li><li>Vacinada contra difteria, tétano, coqueluche, hepatite B, infecções causadas por Haemophilus Influenzae tipo B, poliomielite, sarampo, caxumba e rubéola, com todas as doses recomendadas.</li></ul></div>
-                    <div id="fem-0a2-has" class="checklist" style="display: none;"><h3>Checklist: Feminino, 0 a 2 anos, com HAS</h3><ul><li>1a consulta presencial por profissional médica(o) ou enfermeira(o), até o 30o dia de vida;</li><li>09 consultas por médica(o) ou enfermeira(o) até 2 anos de vida;</li><li>09 registros de peso e altura até os dois anos de vida;</li><li>02 visitas domiciliares realizadas por ACS/Tacs, sendo a primeira até os primeiros 30 dias de vida e a segunda até os 6 meses de vida;</li><li>Vacinada contra difteria, tétano, coqueluche, hepatite B, infecções causadas por Haemophilus Influenzae tipo B, poliomielite, sarampo, caxumba e rubéola, com todas as doses recomendadas.</li><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li></ul></div>
-                    <div id="fem-0a2-dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 0 a 2 anos, com DM</h3><ul><li>1a consulta presencial por profissional médica(o) ou enfermeira(o), até o 30o dia de vida;</li><li>09 consultas por médica(o) ou enfermeira(o) até 2 anos de vida;</li><li>09 registros de peso e altura até os dois anos de vida;</li><li>02 visitas domiciliares realizadas por ACS/Tacs, sendo a primeira até os primeiros 30 dias de vida e a segunda até os 6 meses de vida;</li><li>Vacinada contra difteria, tétano, coqueluche, hepatite B, infecções causadas por Haemophilus Influenzae tipo B, poliomielite, sarampo, caxumba e rubéola, com todas as doses recomendadas.</li><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li></ul></div>
-                    <div id="fem-0a2-has_dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 0 a 2 anos, com HAS e DM</h3><ul><li>1a consulta presencial por profissional médica(o) ou enfermeira(o), até o 30o dia de vida;</li><li>09 consultas por médica(o) ou enfermeira(o) até 2 anos de vida;</li><li>09 registros de peso e altura até os dois anos de vida;</li><li>02 visitas domiciliares realizadas por ACS/Tacs, sendo a primeira até os primeiros 30 dias de vida e a segunda até os 6 meses de vida;</li><li>Vacinada contra difteria, tétano, coqueluche, hepatite B, infecções causadas por Haemophilus Influenzae tipo B, poliomielite, sarampo, caxumba e rubéola, com todas as doses recomendadas.</li><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li></ul></div>
-                    <div id="fem-3a8-nenhuma" class="checklist" style="display: none;"><h3>Checklist: Feminino, 3 a 8 anos, sem comorbidades</h3><ul><li>Verificar calendário vacinal e atualização</li><li>Ofertar consulta odontológica</li><li>Ofertar aferição de pressão arterial</li><li>Ofertar peso e altura</li><li>Não existe indicador específica para esta faixa etária no sexo Masculino, manter as atividades preventivas de rotina e ofertas na unidade.</li></ul></div>
-                    <div id="fem-3a8-has" class="checklist" style="display: none;"><h3>Checklist: Feminino, 3 a 8 anos, com HAS</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li></ul></div>
-                    <div id="fem-3a8-dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 3 a 8 anos, com DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li></ul></div>
-                    <div id="fem-3a8-has_dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 3 a 8 anos, com HAS e DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li></ul></div>
-                    <div id="fem-9a14-nenhuma" class="checklist" style="display: none;"><h3>Checklist: Feminino, 9 a 14 anos, sem comorbidades</h3><ul><li>Verificar calendário vacinal e atualização</li><li>Ofertar consulta odontológica</li><li>Ofertar aferição de pressão arterial</li><li>Ofertar peso e altura</li><li>Ter registro de pelo menos uma dose da vacina HPV;</li><li>Para as de 14 anos, ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li></ul></div>
-                    <div id="fem-9a14-has" class="checklist" style="display: none;"><h3>Checklist: Feminino, 9 a 14 anos, com HAS</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de pelo menos uma dose da vacina HPV;</li><li>Para as de 14 anos, ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li></ul></div>
-                    <div id="fem-9a14-dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 9 a 14 anos, com DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de pelo menos uma dose da vacina HPV;</li><li>Para as de 14 anos, ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li></ul></div>
-                    <div id="fem-9a14-has_dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 9 a 14 anos, com HAS e DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de pelo menos uma dose da vacina HPV;</li><li>Para as de 14 anos, ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li></ul></div>
-                    <div id="fem-15a23-nenhuma" class="checklist" style="display: none;"><h3>Checklist: Feminino, 15 a 23 anos, sem comorbidades</h3><ul><li>Verificar calendário vacinal e atualização</li><li>Ofertar consulta odontológica</li><li>Ofertar aferição de pressão arterial</li><li>Ofertar peso e altura</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li></ul></div>
-                    <div id="fem-15a23-has" class="checklist" style="display: none;"><h3>Checklist: Feminino, 15 a 23 anos, com HAS</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li></ul></div>
-                    <div id="fem-15a23-dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 15 a 23 anos, com DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li></ul></div>
-                    <div id="fem-15a23-has_dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 15 a 23 anos, com HAS e DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li></ul></div>
-                    <div id="fem-24a49-nenhuma" class="checklist" style="display: none;"><h3>Checklist: Feminino, 24 a 49 anos, sem comorbidades</h3><ul><li>Verificar calendário vacinal e atualização</li><li>Ofertar consulta odontológica</li><li>Ofertar aferição de pressão arterial</li><li>Ofertar peso e altura</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer do colo de útero, solicitado ou avaliado nos últimos 36 meses;</li></ul></div>
-                    <div id="fem-24a49-has" class="checklist" style="display: none;"><h3>Checklist: Feminino, 24 a 49 anos, com HAS</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer do colo de útero, solicitado ou avaliado nos últimos 36 meses;</li></ul></div>
-                    <div id="fem-24a49-dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 24 a 49 anos, com DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer do colo de útero, solicitado ou avaliado nos últimos 36 meses;</li></ul></div>
-                    <div id="fem-24a49-has_dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 24 a 49 anos, com HAS e DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer do colo de útero, solicitado ou avaliado nos últimos 36 meses;</li></ul></div>
-                    <div id="fem-50a59-nenhuma" class="checklist" style="display: none;"><h3>Checklist: Feminino, 50 a 59 anos, sem comorbidades</h3><ul><li>Verificar calendário vacinal e atualização</li><li>Ofertar consulta odontológica</li><li>Ofertar aferição de pressão arterial</li><li>Ofertar peso e altura</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer do colo de útero, solicitado ou avaliado nos últimos 36 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer de mama em mulheres de 50 a 69 anos, solicitado ou avaliado nos últimos 24 meses.</li></ul></div>
-                    <div id="fem-50a59-has" class="checklist" style="display: none;"><h3>Checklist: Feminino, 50 a 59 anos, com HAS</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer do colo de útero, solicitado ou avaliado nos últimos 36 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer de mama em mulheres de 50 a 69 anos, solicitado ou avaliado nos últimos 24 meses.</li></ul></div>
-                    <div id="fem-50a59-dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 50 a 59 anos, com DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer do colo de útero, solicitado ou avaliado nos últimos 36 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer de mama em mulheres de 50 a 69 anos, solicitado ou avaliado nos últimos 24 meses.</li></ul></div>
-                    <div id="fem-50a59-has_dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 50 a 59 anos, com HAS e DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer do colo de útero, solicitado ou avaliado nos últimos 36 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer de mama em mulheres de 50 a 69 anos, solicitado ou avaliado nos últimos 24 meses.</li></ul></div>
-                    <div id="fem-60a64-nenhuma" class="checklist" style="display: none;"><h3>Checklist: Feminino, 60 a 64 anos, sem comorbidades</h3><ul><li>Verificar calendário vacinal e atualização</li><li>Ofertar consulta odontológica</li><li>Ofertar aferição de pressão arterial</li><li>Ofertar peso e altura</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer do colo de útero, solicitado ou avaliado nos últimos 36 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer de mama em mulheres de 50 a 69 anos, solicitado ou avaliado nos últimos 24 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="fem-60a64-has" class="checklist" style="display: none;"><h3>Checklist: Feminino, 60 a 64 anos, com HAS</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer do colo de útero, solicitado ou avaliado nos últimos 36 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer de mama em mulheres de 50 a 69 anos, solicitado ou avaliado nos últimos 24 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="fem-60a64-dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 60 a 64 anos, com DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer do colo de útero, solicitado ou avaliado nos últimos 36 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer de mama em mulheres de 50 a 69 anos, solicitado ou avaliado nos últimos 24 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="fem-60a64-has_dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 60 a 64 anos, com HAS e DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer do colo de útero, solicitado ou avaliado nos últimos 36 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer de mama em mulheres de 50 a 69 anos, solicitado ou avaliado nos últimos 24 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="fem-65a69-nenhuma" class="checklist" style="display: none;"><h3>Checklist: Feminino, 65 a 69 anos, sem comorbidades</h3><ul><li>Verificar calendário vacinal e atualização</li><li>Ofertar consulta odontológica</li><li>Ofertar aferição de pressão arterial</li><li>Ofertar peso e altura</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer de mama em mulheres de 50 a 69 anos, solicitado ou avaliado nos últimos 24 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="fem-65a69-has" class="checklist" style="display: none;"><h3>Checklist: Feminino, 65 a 69 anos, com HAS</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer de mama em mulheres de 50 a 69 anos, solicitado ou avaliado nos últimos 24 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="fem-65a69-dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 65 a 69 anos, com DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer de mama em mulheres de 50 a 69 anos, solicitado ou avaliado nos últimos 24 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="fem-65a69-has_dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 65 a 69 anos, com HAS e DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Ter registro de atendimentos presenciais ou remotos sobre atenção à saúde sexual e reprodutiva, realizado nos últimos 12 meses;</li><li>Ter registro de pelo menos 01 exame de rastreamento para câncer de mama em mulheres de 50 a 69 anos, solicitado ou avaliado nos últimos 24 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="fem-70+-nenhuma" class="checklist" style="display: none;"><h3>Checklist: Feminino, 70 anos ou mais, sem comorbidades</h3><ul><li>Verificar calendário vacinal e atualização</li><li>Ofertar consulta odontológica</li><li>Ofertar aferição de pressão arterial</li><li>Ofertar peso e altura</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="fem-70+-has" class="checklist" style="display: none;"><h3>Checklist: Feminino, 70 anos ou mais, com HAS</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="fem-70+-dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 70 anos ou mais, com DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                    <div id="fem-70+-has_dm" class="checklist" style="display: none;"><h3>Checklist: Feminino, 70 anos ou mais, com HAS e DM</h3><ul><li>01 consulta presencial ou remota por profissional médica(o) ou enfermeira(o), nos últimos 6 meses;</li><li>01 registro de aferição da pressão arterial, realizado nos últimos 6 meses;</li><li>01 registro de hemoglobina glicada, solicitada ou avaliada, nos últimos 12 meses;</li><li>01 registro de avaliação dos pés, realizado nos últimos 12 meses.</li><li>02 visitas domiciliares por ACS/Tacs, com intervalo mínimo de 30 dias, realizadas nos últimos 12 meses;</li><li>01 (um) registro de peso e altura, nos últimos 12 meses.</li><li>Registro de uma dose da vacina influenza, nos últimos 12 meses que antecedem o período em análise.</li></ul></div>
-                </div>
-            </div>
-        </form>
-    </div>
-
-    <footer class="footer">
-        <p>Educação Permanente - SORRI BAURU</p>
-    </footer>
-
-    <script>
+        </div> <!-- Fim do container principal do jogo --></div> <!-- Fim do card branco --><!-- JavaScript da Lógica do Jogo --><script>
         document.addEventListener('DOMContentLoaded', () => {
-            const masculinoFlow = document.getElementById('masculinoFlow');
-            const femininoFlow = document.getElementById('femininoFlow');
-
-            const sexoRadios = document.querySelectorAll('input[name="sexo"]');
-            const faixaEtariaMasculinoRadios = document.querySelectorAll('input[name="faixaEtariaMasculino"]');
-            const comorbidadeMasculinoRadios = document.querySelectorAll('input[name="comorbidadeMasculino"]');
-            const comorbidadeMasculinoDiv = document.getElementById('comorbidadeMasculinoDiv');
-            const checklistsMasculino = document.getElementById('masculinoChecklists');
+            const electrodes = document.querySelectorAll('.electrode');
+            const dropZones = document.querySelectorAll('.drop-zone');
+            const electrodeBank = document.getElementById('electrode-bank');
+            const messageArea = document.getElementById('message-area');
+            const resetButton = document.getElementById('reset-button');
+            const peripheralElectrodeIds = ['ra', 'la', 'rl', 'll'];
+            const stagePerifericos = document.getElementById('stage-perifericos');
+            const stagePrecordiais = document.getElementById('stage-precordiais');
             
-            const faixaEtariaFemininoRadios = document.querySelectorAll('input[name="faixaEtariaFeminino"]');
-            const comorbidadeFemininoRadios = document.querySelectorAll('input[name="comorbidadeFeminino"]');
-            const comorbidadeFemininoDiv = document.getElementById('comorbidadeFemininoDiv');
-            const checklistsFeminino = document.getElementById('femininoChecklists');
+            let correctPlacements = 0;
+            const totalElectrodes = 10;
+            let currentlyDragging = null;
+            let currentStage = 'perifericos'; 
 
-            function hideAllSections() {
-                masculinoFlow.style.display = 'none';
-                femininoFlow.style.display = 'none';
-                comorbidadeMasculinoDiv.style.display = 'none';
-                checklistsMasculino.style.display = 'none';
-                comorbidadeFemininoDiv.style.display = 'none';
-                checklistsFeminino.style.display = 'none';
-                document.querySelectorAll('.checklist').forEach(el => el.style.display = 'none');
-            }
-
-            function showCorrectChecklist(sexo, faixaEtaria, comorbidade) {
-                document.querySelectorAll('.checklist').forEach(el => el.style.display = 'none');
-                const checklistId = `${sexo}-${faixaEtaria}-${comorbidade}`;
-                const checklist = document.getElementById(checklistId);
-                if (checklist) {
-                    checklist.style.display = 'block';
+            // --- Funções de Estado e UI ---
+            function updateUI() {
+                // Alterna a exibição das fases
+                if (currentStage === 'perifericos') {
+                    stagePerifericos.style.display = 'flex';
+                    stagePrecordiais.style.display = 'none';
+                } else if (currentStage === 'precordiais') {
+                    stagePerifericos.style.display = 'none';
+                    stagePrecordiais.style.display = 'flex';
                 }
             }
-            
-            sexoRadios.forEach(radio => {
-                radio.addEventListener('change', (e) => {
-                    hideAllSections();
-                    if (e.target.value === 'masculino') {
-                        masculinoFlow.style.display = 'block';
-                    } else {
-                        femininoFlow.style.display = 'block';
+
+            function showMessage(text, isError = false) {
+                messageArea.textContent = text;
+                messageArea.className = isError 
+                    ? 'h-10 text-lg font-semibold text-red-500' 
+                    : 'h-10 text-lg font-semibold text-green-500';
+                
+                setTimeout(() => {
+                    if (messageArea.textContent === text) {
+                        messageArea.textContent = '';
+                        messageArea.className = 'h-10 text-lg font-semibold';
+                    }
+                }, 2000);
+            }
+
+            function checkWinCondition() {
+                if (currentStage === 'perifericos') {
+                    const placedPeripherals = Array.from(dropZones).filter(z => 
+                        peripheralElectrodeIds.includes(z.dataset.target) && z.classList.contains('occupied')
+                    ).length;
+                    
+                    if (placedPeripherals === 4) {
+                        // Transiciona para a fase 2
+                        currentStage = 'precordiais';
+                        correctPlacements = 4; // Define o contador para 4 (início da fase 2)
+                        
+                        setTimeout(() => {
+                            showMessage('Periféricos OK! Iniciando Eletrodos Precordiais.', false);
+                            updateUI();
+                        }, 500);
+                    }
+                } else if (currentStage === 'precordiais') {
+                    if (correctPlacements === totalElectrodes) {
+                        showMessage('Parabéns! Todos os 10 eletrodos estão corretos!', false);
+                    }
+                }
+            }
+
+            // --- Lógica de Arrastar (Drag) ---
+            electrodes.forEach(electrode => {
+                electrode.addEventListener('dragstart', (e) => {
+                    const id = electrode.dataset.id;
+                    const isPeripheral = peripheralElectrodeIds.includes(id);
+
+                    // Impede o arrasto se já estiver posicionado
+                    if (electrode.parentElement.classList.contains('drop-zone')) {
+                        e.preventDefault();
+                        return;
+                    }
+
+                    // Impede arrasto se for o eletrodo errado para a fase
+                    if ((currentStage === 'perifericos' && !isPeripheral) ||
+                        (currentStage === 'precordiais' && isPeripheral)) {
+                        e.preventDefault();
+                        showMessage(`Agora é a fase de ${currentStage === 'perifericos' ? 'Periféricos' : 'Precordiais'}.`, true);
+                        return;
+                    }
+
+                    currentlyDragging = electrode;
+                    e.dataTransfer.setData('text/plain', id);
+                    e.dataTransfer.effectAllowed = 'move';
+                    setTimeout(() => electrode.classList.add('dragging'), 0);
+                });
+
+                electrode.addEventListener('dragend', () => {
+                    if (currentlyDragging) {
+                        currentlyDragging.classList.remove('dragging');
+                        currentlyDragging = null;
                     }
                 });
             });
 
-            faixaEtariaMasculinoRadios.forEach(radio => {
-                radio.addEventListener('change', (e) => {
-                    const idade = e.target.value;
-                    checklistsMasculino.style.display = 'block';
-                    comorbidadeMasculinoDiv.style.display = 'block';
-                    
-                    comorbidadeMasculinoRadios.forEach(r => r.checked = false);
-                    
-                    if (idade === '2a59' || idade === '0a2' || idade === '60+') {
-                        comorbidadeMasculinoDiv.style.display = 'block';
+            // --- Lógica de Soltar (Drop) ---
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault(); 
+                    const draggedId = currentlyDragging ? currentlyDragging.dataset.id : '';
+                    const isPeripheralZone = peripheralElectrodeIds.includes(zone.dataset.target);
+                    const isPeripheralElectrode = peripheralElectrodeIds.includes(draggedId);
+
+                    // Só permite drag-over se o eletrodo e a zona pertencerem à fase correta
+                    if (currentStage === 'perifericos' && isPeripheralZone && isPeripheralElectrode && !zone.classList.contains('occupied')) {
+                        zone.classList.add('drag-over');
+                    } else if (currentStage === 'precordiais' && !isPeripheralZone && !isPeripheralElectrode && !zone.classList.contains('occupied')) {
+                        zone.classList.add('drag-over');
                     } else {
-                        comorbidadeMasculinoDiv.style.display = 'none';
+                        zone.classList.remove('drag-over');
                     }
-                    showCorrectChecklist('masc', idade, 'nenhuma');
+                });
+
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('drag-over');
+                });
+
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+
+                    const draggedId = e.dataTransfer.getData('text/plain');
+                    const targetId = zone.dataset.target;
+                    const draggedElement = document.querySelector(`.electrode[data-id="${draggedId}"]`);
+                    
+                    if (zone.classList.contains('occupied') || !draggedElement) {
+                        return;
+                    }
+                    
+                    // Verifica se o eletrodo é da fase correta antes de verificar a posição
+                    const isPeripheralZone = peripheralElectrodeIds.includes(targetId);
+                    const isPeripheralElectrode = peripheralElectrodeIds.includes(draggedId);
+
+                    if ((currentStage === 'perifericos' && !isPeripheralZone) || (currentStage === 'precordiais' && isPeripheralZone)) {
+                         // Evita o drop se a fase/zona estiver incorreta
+                        showMessage('Você está na fase errada para essa zona.', true);
+                        draggedElement.classList.remove('dragging');
+                        return;
+                    }
+
+
+                    // --- Verifica se o local está correto ---
+                    if (draggedId === targetId) {
+                        // Correto!
+                        zone.appendChild(draggedElement);
+                        zone.classList.add('occupied');
+                        draggedElement.draggable = false; 
+                        draggedElement.classList.remove('dragging');
+                        
+                        correctPlacements++;
+                        showMessage('Correto!', false);
+
+                        checkWinCondition();
+                    } else {
+                        // Incorreto!
+                        showMessage('Posição incorreta. Tente novamente.', true);
+                        draggedElement.classList.remove('dragging');
+                    }
                 });
             });
 
-            comorbidadeMasculinoRadios.forEach(radio => {
-                radio.addEventListener('change', (e) => {
-                    const comorbidade = e.target.value;
-                    const idade = document.querySelector('input[name="faixaEtariaMasculino"]:checked')?.value;
-                    if (idade) {
-                        showCorrectChecklist('masc', idade, comorbidade);
+            // --- Lógica do Botão de Reiniciar ---
+            resetButton.addEventListener('click', () => {
+                correctPlacements = 0;
+                currentStage = 'perifericos';
+                messageArea.textContent = '';
+                messageArea.className = 'h-10 text-lg font-semibold';
+
+                dropZones.forEach(zone => {
+                    zone.classList.remove('occupied');
+                    if (zone.firstChild) {
+                        const electrode = zone.firstChild;
+                        electrode.draggable = true;
+                        electrodeBank.appendChild(electrode);
                     }
                 });
-            });
-            
-            faixaEtariaFemininoRadios.forEach(radio => {
-                radio.addEventListener('change', (e) => {
-                    const idade = e.target.value;
-                    checklistsFeminino.style.display = 'block';
-                    comorbidadeFemininoDiv.style.display = 'block';
-                    
-                    comorbidadeFemininoRadios.forEach(r => r.checked = false);
-                    
-                    if (idade === '0a2' || idade === '3a8' || idade === '9a14' || idade === '15a23' || idade === '24a49' || idade === '50a59' || idade === '60a64' || idade === '65a69' || idade === '70+') {
-                        comorbidadeFemininoDiv.style.display = 'block';
-                    } else {
-                        comorbidadeFemininoDiv.style.display = 'none';
-                    }
-                    showCorrectChecklist('fem', idade, 'nenhuma');
+                
+                // Garante que todos os eletrodos estão no banco e arrastáveis
+                electrodes.forEach(el => {
+                    el.draggable = true;
                 });
+
+                updateUI();
             });
 
-            comorbidadeFemininoRadios.forEach(radio => {
-                radio.addEventListener('change', (e) => {
-                    const comorbidade = e.target.value;
-                    const idade = document.querySelector('input[name="faixaEtariaFeminino"]:checked')?.value;
-                    if (idade) {
-                        showCorrectChecklist('fem', idade, comorbidade);
-                    }
-                });
-            });
+            // Setup Inicial
+            updateUI();
         });
     </script>
 </body>
